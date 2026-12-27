@@ -38,7 +38,7 @@ class MaidServiceRepositoryImpl implements MaidServiceRepository {
     required String email,
     required String service,
     required String location,
-    required int locationId,
+    required int? locationId,
     required String workingHours,
     required String shiftType,
     required String message,

@@ -6,6 +6,7 @@ import 'location_search_state.dart';
 /// Business Logic Component managing locality searching and API invocation states.
 class LocationSearchBloc extends Bloc<LocationSearchEvent, LocationSearchState> {
   final SearchLocationsUseCase searchLocationsUseCase;
+  String _latestQuery = '';
 
   LocationSearchBloc({
     required this.searchLocationsUseCase,
@@ -19,14 +20,13 @@ class LocationSearchBloc extends Bloc<LocationSearchEvent, LocationSearchState> 
     Emitter<LocationSearchState> emit,
   ) async {
     final query = event.query.trim();
-    if (query.isEmpty) {
-      emit(const LocationSearchInitial());
-      return;
-    }
+    _latestQuery = query;
 
     emit(const LocationSearchLoading());
 
     final failureOrLocations = await searchLocationsUseCase(query);
+    // A slow answer to an earlier text must not replace the current one.
+    if (query != _latestQuery) return;
     failureOrLocations.fold(
       (failure) => emit(LocationSearchError(failure.message)),
       (locations) => emit(LocationSearchSuccess(locations)),

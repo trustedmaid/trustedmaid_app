@@ -437,6 +437,9 @@ class _MaidServiceDetailScreenState extends State<MaidServiceDetailScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
+                      settings: const RouteSettings(
+                        name: 'LocalitySearchScreen',
+                      ),
                       builder: (_) => LocalitySearchScreen(service: service),
                     ),
                   );

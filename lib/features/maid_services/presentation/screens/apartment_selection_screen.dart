@@ -154,7 +154,7 @@ class _ApartmentSelectionScreenState extends State<ApartmentSelectionScreen> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              settings: const RouteSettings(name: 'ApartmentSelectionScreen'),
+                              settings: const RouteSettings(name: 'FinalStepScreen'),
                               builder: (_) => FinalStepScreen(
                                 service: widget.service,
                                 selectedLocation: widget.selectedLocation,

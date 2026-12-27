@@ -10,7 +10,7 @@ class LocationModel extends LocationEntity {
   /// De-serializes JSON map data into [LocationModel].
   factory LocationModel.fromJson(Map<String, dynamic> json) {
     return LocationModel(
-      id: json['id'] as int,
+      id: json['id'] as int?,
       displayName: json['display_name'] as String,
     );
   }

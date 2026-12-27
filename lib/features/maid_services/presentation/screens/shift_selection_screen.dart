@@ -154,7 +154,7 @@ class _ShiftSelectionScreenState extends State<ShiftSelectionScreen> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              settings: const RouteSettings(name: 'ShiftSelectionScreen'),
+                              settings: const RouteSettings(name: 'ApartmentSelectionScreen'),
                               builder: (_) => ApartmentSelectionScreen(
                                 service: widget.service,
                                 selectedLocation: widget.selectedLocation,

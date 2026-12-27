@@ -32,7 +32,7 @@ class SubmitEnquiryParams extends Equatable {
   final String email;
   final String service;
   final String location;
-  final int locationId;
+  final int? locationId;
   final String workingHours;
   final String shiftType;
   final String message;

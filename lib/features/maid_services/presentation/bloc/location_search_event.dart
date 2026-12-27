@@ -8,7 +8,8 @@ abstract class LocationSearchEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-/// Dispatched when the user types in the search query.
+/// Dispatched when the user types in the search query. An empty query loads the
+/// first areas of the list.
 class SearchLocationQueryChanged extends LocationSearchEvent {
   final String query;
 

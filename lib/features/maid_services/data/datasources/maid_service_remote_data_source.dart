@@ -19,7 +19,7 @@ abstract class MaidServiceRemoteDataSource {
     required String email,
     required String service,
     required String location,
-    required int locationId,
+    required int? locationId,
     required String workingHours,
     required String shiftType,
     required String message,
@@ -92,7 +92,7 @@ class MaidServiceRemoteDataSourceImpl implements MaidServiceRemoteDataSource {
     required String email,
     required String service,
     required String location,
-    required int locationId,
+    required int? locationId,
     required String workingHours,
     required String shiftType,
     required String message,
@@ -106,7 +106,7 @@ class MaidServiceRemoteDataSourceImpl implements MaidServiceRemoteDataSource {
           'email': email,
           'service': service,
           'location': location,
-          'location_id': locationId,
+          if (locationId != null) 'location_id': locationId,
           'working_hours': workingHours,
           'shift_type': shiftType,
           'message': message,
@@ -290,14 +290,20 @@ class MaidServiceRemoteDataSourceImpl implements MaidServiceRemoteDataSource {
     try {
       final response = await client.get(
         'https://api.trustedmaid.in/locations',
-        queryParameters: {'q': query},
+        queryParameters: {if (query.isNotEmpty) 'q': query},
       );
-      if (response.data != null && response.data is List) {
-        return (response.data as List)
-            .map((json) => LocationModel.fromJson(json as Map<String, dynamic>))
-            .toList();
+      // The server wraps the list: {statusCode, message, data: [...]}.
+      final body = response.data;
+      final rows = body is Map ? body['data'] : body;
+      if (rows is! List) return [];
+
+      // Some areas are stored twice under one name. Show each name once.
+      final byName = <String, LocationModel>{};
+      for (final row in rows) {
+        final location = LocationModel.fromJson(row as Map<String, dynamic>);
+        byName.putIfAbsent(location.displayName, () => location);
       }
-      return [];
+      return byName.values.toList();
     } catch (e) {
       rethrow;
     }

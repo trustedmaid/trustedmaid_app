@@ -21,6 +21,15 @@ class LocalitySearchScreen extends StatefulWidget {
 }
 
 class _LocalitySearchScreenState extends State<LocalitySearchScreen> {
+  /// The suggested areas, with their IDs on the server.
+  static const _popularLocalities = [
+    LocationEntity(id: 25, displayName: 'Bandra, Mumbai, Maharashtra'),
+    LocationEntity(id: 33, displayName: 'Powai, Mumbai, Maharashtra'),
+    LocationEntity(id: 49, displayName: 'Thane, Maharashtra'),
+    LocationEntity(id: 28, displayName: 'Andheri, Mumbai, Maharashtra'),
+    LocationEntity(id: 830, displayName: 'Juhu, Mumbai, Maharashtra'),
+  ];
+
   final TextEditingController _searchController = TextEditingController();
   Timer? _debounce;
   LocationSearchBloc? _locationSearchBloc;
@@ -29,6 +38,7 @@ class _LocalitySearchScreenState extends State<LocalitySearchScreen> {
   void initState() {
     super.initState();
     _locationSearchBloc = sl<LocationSearchBloc>();
+    _search('');
   }
 
   @override
@@ -38,6 +48,9 @@ class _LocalitySearchScreenState extends State<LocalitySearchScreen> {
     _locationSearchBloc?.close();
     super.dispose();
   }
+
+  void _search(String text) =>
+      _locationSearchBloc?.add(SearchLocationQueryChanged(text));
 
   @override
   Widget build(BuildContext context) {
@@ -150,9 +163,7 @@ class _LocalitySearchScreenState extends State<LocalitySearchScreen> {
                       controller: _searchController,
                       onChanged: (val) {
                         if (_debounce?.isActive ?? false) _debounce!.cancel();
-                        _debounce = Timer(const Duration(milliseconds: 400), () {
-                          _locationSearchBloc?.add(SearchLocationQueryChanged(val));
-                        });
+                        _debounce = Timer(const Duration(milliseconds: 400), () => _search(val));
                       },
                       decoration: InputDecoration(
                         hintText: 'Search locality (e.g. Bandra, Thane)',
@@ -188,151 +199,15 @@ class _LocalitySearchScreenState extends State<LocalitySearchScreen> {
                   BlocBuilder<LocationSearchBloc, LocationSearchState>(
                     bloc: _locationSearchBloc,
                     builder: (context, state) {
-                      if (state is LocationSearchLoading) {
-                        return const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 24),
-                          child: Center(
-                            child: SizedBox(
-                              width: 28,
-                              height: 28,
-                              child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.primary),
-                            ),
-                          ),
-                        );
-                      } else if (state is LocationSearchSuccess) {
-                        if (state.locations.isEmpty) {
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-                            child: Text(
-                              'No localities found',
-                              style: TextStyle(color: Colors.grey[500], fontSize: 13),
-                            ),
-                          );
-                        }
-                        return Container(
-                          constraints: const BoxConstraints(maxHeight: 220),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: AppColors.line),
-                            boxShadow: [
-                              BoxShadow(
-                                // ignore: deprecated_member_use
-                                color: Colors.black.withOpacity(0.06),
-                                blurRadius: 16,
-                                offset: const Offset(0, 6),
-                              ),
-                            ],
-                          ),
-                          child: ListView.separated(
-                            shrinkWrap: true,
-                            padding: EdgeInsets.zero,
-                            physics: const ClampingScrollPhysics(),
-                            itemCount: state.locations.length,
-                            separatorBuilder: (context, index) => const Divider(height: 1, color: AppColors.line),
-                            itemBuilder: (context, index) {
-                              final loc = state.locations[index];
-                              return ListTile(
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                                title: Text(
-                                  loc.displayName,
-                                  style: const TextStyle(
-                                    fontSize: 13.5,
-                                    color: AppColors.secondary,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                                leading: Container(
-                                  padding: const EdgeInsets.all(6),
-                                  decoration: const BoxDecoration(
-                                    color: AppColors.brandSoft,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const Icon(Icons.location_on_rounded, color: AppColors.primary, size: 16),
-                                ),
-                                trailing: const Icon(Icons.chevron_right_rounded, color: Colors.grey, size: 18),
-                                dense: true,
-                                onTap: () {
-                                  _selectLocation(loc);
-                                },
-                              );
-                            },
-                          ),
-                        );
-                      } else if (state is LocationSearchError) {
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-                          child: Text(
-                            'Failed to load suggestions: ${state.message}',
-                            style: const TextStyle(color: AppColors.error, fontSize: 13),
-                          ),
-                        );
-                      }
-                      
-                      final popularList = [
-                        const LocationEntity(id: 1, displayName: 'Bandra, Mumbai'),
-                        const LocationEntity(id: 2, displayName: 'Powai, Mumbai'),
-                        const LocationEntity(id: 3, displayName: 'Thane, Maharashtra'),
-                        const LocationEntity(id: 4, displayName: 'Andheri, Mumbai'),
-                        const LocationEntity(id: 5, displayName: 'Juhu, Mumbai'),
-                      ];
+                      final typed = _searchController.text.trim();
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                            child: Text(
-                              'Popular Localities',
-                              style: TextStyle(
-                                color: Colors.grey[500],
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 0.5,
-                              ),
-                            ),
-                          ),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: popularList.map((pop) {
-                              return GestureDetector(
-                                onTap: () {
-                                  _selectLocation(pop);
-                                },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(color: AppColors.line),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        // ignore: deprecated_member_use
-                                        color: Colors.black.withOpacity(0.02),
-                                        blurRadius: 6,
-                                        offset: const Offset(0, 2),
-                                      ),
-                                    ],
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const Icon(Icons.location_on_outlined, size: 14, color: AppColors.primary),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        pop.displayName.split(',')[0],
-                                        style: const TextStyle(
-                                          color: AppColors.secondary,
-                                          fontSize: 12.5,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            }).toList(),
-                          ),
+                          if (typed.isEmpty) ...[
+                            _buildPopularLocalities(),
+                            const SizedBox(height: 20),
+                          ],
+                          _buildResults(state, typed),
                         ],
                       );
                     },
@@ -346,11 +221,190 @@ class _LocalitySearchScreenState extends State<LocalitySearchScreen> {
     );
   }
 
+  Widget _buildPopularLocalities() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+          child: Text(
+            'Popular Localities',
+            style: TextStyle(
+              color: Colors.grey[500],
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 0.5,
+            ),
+          ),
+        ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: _popularLocalities.map((pop) {
+            return GestureDetector(
+              onTap: () {
+                _selectLocation(pop);
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppColors.line),
+                  boxShadow: [
+                    BoxShadow(
+                      // ignore: deprecated_member_use
+                      color: Colors.black.withOpacity(0.02),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.location_on_outlined, size: 14, color: AppColors.primary),
+                    const SizedBox(width: 6),
+                    Text(
+                      pop.name,
+                      style: const TextStyle(
+                        color: AppColors.secondary,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildResults(LocationSearchState state, String typed) {
+    if (state is LocationSearchError) {
+      return _buildNoResults(
+        'Could not load the localities. Check your internet connection.',
+        typed,
+        canRetry: true,
+      );
+    }
+    if (state is! LocationSearchSuccess) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 24),
+        child: Center(
+          child: SizedBox(
+            width: 28,
+            height: 28,
+            child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.primary),
+          ),
+        ),
+      );
+    }
+    if (state.locations.isEmpty) {
+      return _buildNoResults('No localities found', typed);
+    }
+    return Container(
+      // Leaves room for the keyboard while typing.
+      constraints: BoxConstraints(maxHeight: typed.isEmpty ? 320 : 220),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.line),
+        boxShadow: [
+          BoxShadow(
+            // ignore: deprecated_member_use
+            color: Colors.black.withOpacity(0.06),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: ListView.separated(
+        shrinkWrap: true,
+        padding: EdgeInsets.zero,
+        physics: const ClampingScrollPhysics(),
+        itemCount: state.locations.length,
+        separatorBuilder: (context, index) => const Divider(height: 1, color: AppColors.line),
+        itemBuilder: (context, index) {
+          final loc = state.locations[index];
+          return ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            title: Text(
+              loc.name,
+              style: const TextStyle(
+                fontSize: 13.5,
+                color: AppColors.secondary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            subtitle: loc.region.isEmpty
+                ? null
+                : Text(
+                    loc.region,
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      color: AppColors.darkTextSecondary,
+                    ),
+                  ),
+            leading: Container(
+              padding: const EdgeInsets.all(6),
+              decoration: const BoxDecoration(
+                color: AppColors.brandSoft,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.location_on_rounded, color: AppColors.primary, size: 16),
+            ),
+            trailing: const Icon(Icons.chevron_right_rounded, color: Colors.grey, size: 18),
+            dense: true,
+            onTap: () {
+              _selectLocation(loc);
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  /// Says why there is no list, and lets the customer go on with what they typed.
+  Widget _buildNoResults(String message, String typed, {bool canRetry = false}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            message,
+            style: TextStyle(color: Colors.grey[600], fontSize: 13),
+          ),
+          const SizedBox(height: 8),
+          if (typed.isNotEmpty)
+            OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: AppColors.primary,
+                side: const BorderSide(color: AppColors.line),
+              ),
+              onPressed: () => _selectLocation(LocationEntity(id: null, displayName: typed)),
+              child: Text('Use "$typed" anyway'),
+            ),
+          if (canRetry)
+            TextButton(
+              onPressed: () => _search(typed),
+              child: const Text('Try again'),
+            ),
+        ],
+      ),
+    );
+  }
+
   void _selectLocation(LocationEntity location) {
     Navigator.push(
       context,
       MaterialPageRoute(
-        settings: const RouteSettings(name: 'LocalitySearchScreen'),
+        settings: const RouteSettings(name: 'ShiftSelectionScreen'),
         builder: (_) => ShiftSelectionScreen(
           service: widget.service,
           selectedLocation: location,

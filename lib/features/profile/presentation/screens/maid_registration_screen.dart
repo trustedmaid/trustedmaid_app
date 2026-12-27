@@ -236,6 +236,36 @@ class _MaidRegistrationScreenState extends State<MaidRegistrationScreen> {
     }
   }
 
+  Future<void> _searchCity(String text) async {
+    final query = text.trim();
+    setState(() {
+      _isLoadingCitySuggestions = query.isNotEmpty;
+      if (query.isEmpty) _citySuggestions = [];
+    });
+    if (query.isEmpty) return;
+
+    final result = await sl<SearchLocationsUseCase>().call(query);
+    // The form may have closed, or the text changed, while waiting.
+    if (!mounted || text != _currentCityController.text) return;
+    setState(() {
+      _isLoadingCitySuggestions = false;
+      _citySuggestions = result.getOrElse(() => []);
+    });
+  }
+
+  /// An empty [text] loads the first areas of the list.
+  Future<void> _searchPreferredLocations(String text) async {
+    setState(() => _isLoadingPrefSuggestions = true);
+
+    final result = await sl<SearchLocationsUseCase>().call(text.trim());
+    // The form may have closed, or the text changed, while waiting.
+    if (!mounted || text != _prefSearchController.text) return;
+    setState(() {
+      _isLoadingPrefSuggestions = false;
+      _prefSuggestions = result.getOrElse(() => []);
+    });
+  }
+
   Future<void> _submitForm() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -288,6 +318,7 @@ class _MaidRegistrationScreenState extends State<MaidRegistrationScreen> {
     // Map preferred locations
     final List<int> preferredLocationIds = _selectedPreferredLocations
         .map((loc) => loc.id)
+        .whereType<int>()
         .toList();
 
     // Prepare parameters
@@ -302,8 +333,8 @@ class _MaidRegistrationScreenState extends State<MaidRegistrationScreen> {
       maritalStatus: _selectedMaritalStatus,
       religion: _selectedReligion,
       agentId: null,
-      currentLocationId: _currentCityId ?? 1,
-      preferredLocationIds: preferredLocationIds.isEmpty ? [1] : preferredLocationIds,
+      currentLocationId: _currentCityId,
+      preferredLocationIds: preferredLocationIds,
       expectedSalary: _expectedSalaryController.text.trim(),
       workingHours: _selectedWorkingHours ?? '',
       languages: _selectedLanguages,
@@ -731,37 +762,10 @@ class _MaidRegistrationScreenState extends State<MaidRegistrationScreen> {
                       setState(() {
                         _currentCityId = null;
                       });
-                      if (_cityDebounce?.isActive ?? false)
-                        _cityDebounce!.cancel();
+                      _cityDebounce?.cancel();
                       _cityDebounce = Timer(
                         const Duration(milliseconds: 350),
-                        () async {
-                          if (val.trim().isEmpty) {
-                            setState(() {
-                              _citySuggestions = [];
-                            });
-                            return;
-                          }
-                          setState(() {
-                            _isLoadingCitySuggestions = true;
-                          });
-                          final result = await sl<SearchLocationsUseCase>()
-                              .call(val.trim());
-                          result.fold(
-                            (failure) {
-                              setState(() {
-                                _isLoadingCitySuggestions = false;
-                                _citySuggestions = [];
-                              });
-                            },
-                            (locations) {
-                              setState(() {
-                                _isLoadingCitySuggestions = false;
-                                _citySuggestions = locations;
-                              });
-                            },
-                          );
-                        },
+                        () => _searchCity(val),
                       );
                     },
                     validator: (value) {
@@ -788,10 +792,12 @@ class _MaidRegistrationScreenState extends State<MaidRegistrationScreen> {
                       onTap:
                           () {}, // Prevent tap from bubbling up and closing suggestions
                       child: _buildSuggestionsList(_citySuggestions, (loc) {
+                        _cityDebounce?.cancel();
                         setState(() {
                           _currentCityController.text = loc.displayName;
                           _currentCityId = loc.id;
                           _citySuggestions = [];
+                          _isLoadingCitySuggestions = false;
                         });
                       }),
                     ),
@@ -804,6 +810,9 @@ class _MaidRegistrationScreenState extends State<MaidRegistrationScreen> {
                       setState(() {
                         _showPrefOverlay = !_showPrefOverlay;
                       });
+                      if (_showPrefOverlay && _prefSuggestions.isEmpty) {
+                        _searchPreferredLocations(_prefSearchController.text);
+                      }
                     },
                     child: AbsorbPointer(
                       child: _buildInputField(
@@ -853,38 +862,10 @@ class _MaidRegistrationScreenState extends State<MaidRegistrationScreen> {
                               child: TextFormField(
                                 controller: _prefSearchController,
                                 onChanged: (val) {
-                                  if (_prefDebounce?.isActive ?? false)
-                                    _prefDebounce!.cancel();
+                                  _prefDebounce?.cancel();
                                   _prefDebounce = Timer(
                                     const Duration(milliseconds: 350),
-                                    () async {
-                                      if (val.trim().isEmpty) {
-                                        setState(() {
-                                          _prefSuggestions = [];
-                                        });
-                                        return;
-                                      }
-                                      setState(() {
-                                        _isLoadingPrefSuggestions = true;
-                                      });
-                                      final result =
-                                          await sl<SearchLocationsUseCase>()
-                                              .call(val.trim());
-                                      result.fold(
-                                        (failure) {
-                                          setState(() {
-                                            _isLoadingPrefSuggestions = false;
-                                            _prefSuggestions = [];
-                                          });
-                                        },
-                                        (locations) {
-                                          setState(() {
-                                            _isLoadingPrefSuggestions = false;
-                                            _prefSuggestions = locations;
-                                          });
-                                        },
-                                      );
-                                    },
+                                    () => _searchPreferredLocations(val),
                                   );
                                 },
                                 decoration: const InputDecoration(
