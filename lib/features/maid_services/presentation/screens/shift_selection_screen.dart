@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../../../resources/app_colors.dart';
 import '../../../../utils/extensions.dart';
+import '../../data/pricing_data.dart';
 import '../../domain/entities/location_entity.dart';
 import 'apartment_selection_screen.dart';
+import 'people_selection_screen.dart';
 
 /// Screen representing Step 3: Shift & Work Hours Selection.
 class ShiftSelectionScreen extends StatefulWidget {
@@ -21,14 +23,14 @@ class ShiftSelectionScreen extends StatefulWidget {
 
 class _ShiftSelectionScreenState extends State<ShiftSelectionScreen> {
   final List<Map<String, dynamic>> _shiftOptions = [
-    {'title': '2 Hrs', 'badge': 'Part-time', 'price': 4000},
-    {'title': '4 Hrs', 'badge': 'Part-time', 'price': 6500},
-    {'title': '5 Hrs', 'badge': 'Semi-full', 'price': 8000},
-    {'title': '6 Hrs', 'badge': 'Semi-full', 'price': 9500},
-    {'title': '8 Hrs', 'badge': 'Full shift', 'price': 12000},
-    {'title': '10 Hrs', 'badge': 'Full shift', 'price': 14500},
-    {'title': '12 Hrs', 'badge': 'Full shift', 'price': 17000},
-    {'title': '24 Hrs', 'badge': 'Live-in', 'price': 25000},
+    {'title': '2 Hrs', 'badge': 'Part-time'},
+    {'title': '4 Hrs', 'badge': 'Part-time'},
+    {'title': '5 Hrs', 'badge': 'Semi-full'},
+    {'title': '6 Hrs', 'badge': 'Semi-full'},
+    {'title': '8 Hrs', 'badge': 'Full shift'},
+    {'title': '10 Hrs', 'badge': 'Full shift'},
+    {'title': '12 Hrs', 'badge': 'Full shift'},
+    {'title': '24 Hrs', 'badge': 'Live-in'},
   ];
 
   @override
@@ -151,15 +153,24 @@ class _ShiftSelectionScreenState extends State<ShiftSelectionScreen> {
                       final option = _shiftOptions[idx];
                       return GestureDetector(
                         onTap: () {
+                          final asksHomeSize = PricingData.asksHomeSize(widget.service['title'] as String);
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              settings: const RouteSettings(name: 'ApartmentSelectionScreen'),
-                              builder: (_) => ApartmentSelectionScreen(
-                                service: widget.service,
-                                selectedLocation: widget.selectedLocation,
-                                selectedShift: option,
+                              settings: RouteSettings(
+                                name: asksHomeSize ? 'ApartmentSelectionScreen' : 'PeopleSelectionScreen',
                               ),
+                              builder: (_) => asksHomeSize
+                                  ? ApartmentSelectionScreen(
+                                      service: widget.service,
+                                      selectedLocation: widget.selectedLocation,
+                                      selectedShift: option,
+                                    )
+                                  : PeopleSelectionScreen(
+                                      service: widget.service,
+                                      selectedLocation: widget.selectedLocation,
+                                      selectedShift: option,
+                                    ),
                             ),
                           );
                         },

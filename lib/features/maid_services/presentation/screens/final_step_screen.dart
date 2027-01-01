@@ -9,19 +9,23 @@ import '../../domain/usecases/submit_enquiry_usecase.dart';
 import 'in_app_webview_screen.dart';
 import 'salary_estimation_result_screen.dart';
 
-/// Screen representing Step 5: Final Enquiry and Estimation Submit Form.
+/// Screen representing the last step: Final Enquiry and Estimation Submit Form.
 class FinalStepScreen extends StatefulWidget {
   final Map<String, dynamic> service;
   final LocationEntity selectedLocation;
   final Map<String, dynamic> selectedShift;
-  final Map<String, dynamic> selectedApartment;
+
+  /// Null for services that do not ask for the home size.
+  final Map<String, dynamic>? selectedApartment;
+  final Map<String, dynamic> selectedPeople;
 
   const FinalStepScreen({
     super.key,
     required this.service,
     required this.selectedLocation,
     required this.selectedShift,
-    required this.selectedApartment,
+    this.selectedApartment,
+    required this.selectedPeople,
   });
 
   @override
@@ -55,6 +59,7 @@ class _FinalStepScreenState extends State<FinalStepScreen> {
   Widget build(BuildContext context) {
     final selectedShift = widget.selectedShift;
     final selectedApartment = widget.selectedApartment;
+    final selectedPeople = widget.selectedPeople;
     final service = widget.service;
 
     return Scaffold(
@@ -119,7 +124,11 @@ class _FinalStepScreenState extends State<FinalStepScreen> {
                       _buildStepSummaryChip('Shift', '${selectedShift['title']} (${selectedShift['badge']})', () {
                         Navigator.popUntil(context, ModalRoute.withName('ShiftSelectionScreen'));
                       }),
-                      _buildStepSummaryChip('Apartment', selectedApartment['title'].split(' (')[0], () {
+                      if (selectedApartment != null)
+                        _buildStepSummaryChip('Apartment', selectedApartment['title'].split(' (')[0], () {
+                          Navigator.popUntil(context, ModalRoute.withName('ApartmentSelectionScreen'));
+                        }),
+                      _buildStepSummaryChip('People', selectedPeople['title'] as String, () {
                         Navigator.pop(context);
                       }),
                     ],
@@ -315,14 +324,11 @@ class _FinalStepScreenState extends State<FinalStepScreen> {
                                   _isSubmitting = true;
                                 });
 
-                                final double feeMultiplier = selectedApartment['feeMultiplier'] as double;
-
-                                // Use per-service, tier-based pricing from the reference data
                                 final String estimatedSalaryStr = PricingData.computeEstimatedSalary(
                                   serviceTitle: service['title'] as String,
                                   shiftTitle: selectedShift['title'] as String,
-                                  locationName: widget.selectedLocation.displayName,
-                                  apartmentMultiplier: feeMultiplier,
+                                  homeMultiplier: selectedApartment?['feeMultiplier'] as double? ?? 1.0,
+                                  peopleMultiplier: selectedPeople['feeMultiplier'] as double,
                                 );
                                 final String workingHoursStr = '${selectedShift['title'].toLowerCase().replaceAll('hrs', 'hours')}';
 
@@ -330,7 +336,8 @@ class _FinalStepScreenState extends State<FinalStepScreen> {
                                     'Service: ${service['title']}\n'
                                     'Location: ${widget.selectedLocation.displayName}\n'
                                     'Shift/Hours: ${selectedShift['title']} (${selectedShift['badge']})\n'
-                                    'Home Size: ${selectedApartment['title'].split(' (')[0]}\n'
+                                    '${selectedApartment == null ? '' : 'Home Size: ${selectedApartment['title'].split(' (')[0]}\n'}'
+                                    'People/Members: ${selectedPeople['title']}\n'
                                     'Salary Estimated: $estimatedSalaryStr';
 
                                 final result = await sl<SubmitEnquiryUseCase>().call(

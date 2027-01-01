@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../resources/app_colors.dart';
 import '../../../../utils/extensions.dart';
 import '../../domain/entities/location_entity.dart';
-import 'final_step_screen.dart';
+import 'people_selection_screen.dart';
 
 /// Screen representing Step 4: Apartment BHK Size Selection.
 class ApartmentSelectionScreen extends StatefulWidget {
@@ -154,8 +154,8 @@ class _ApartmentSelectionScreenState extends State<ApartmentSelectionScreen> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              settings: const RouteSettings(name: 'FinalStepScreen'),
-                              builder: (_) => FinalStepScreen(
+                              settings: const RouteSettings(name: 'PeopleSelectionScreen'),
+                              builder: (_) => PeopleSelectionScreen(
                                 service: widget.service,
                                 selectedLocation: widget.selectedLocation,
                                 selectedShift: widget.selectedShift,

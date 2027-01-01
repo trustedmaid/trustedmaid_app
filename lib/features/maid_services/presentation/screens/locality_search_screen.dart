@@ -138,7 +138,7 @@ class _LocalitySearchScreenState extends State<LocalitySearchScreen> {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    'Please search and select your locality. Salary rates will be calculated based on your area:',
+                    'Please search and select your locality:',
                     style: const TextStyle(
                       color: AppColors.darkTextSecondary,
                       fontSize: 13,

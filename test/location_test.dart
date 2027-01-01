@@ -119,6 +119,7 @@ void main() {
     Future<Map<String, dynamic>?> finish(WidgetTester tester) async {
       await tapOn(tester, '4 Hrs');
       await tapOn(tester, '2 BHK');
+      await tapOn(tester, '3 to 4 Members');
       final fields = find.byType(TextFormField);
       await tester.enterText(fields.at(0), 'Test');
       await tester.enterText(fields.at(1), '9000000000');

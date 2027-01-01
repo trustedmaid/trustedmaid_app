@@ -1,174 +1,138 @@
-// Centralised pricing data for salary estimation, mirroring the reference
-// maid-service website's tier-based, per-service pricing tables.
-//
-// Each service key maps shift duration keys (e.g. '2h', '4h') to a
-// [lowerBound, upperBound] salary range in INR per month.
+/// The people question for one service, and its answers.
+typedef PeopleQuestion = ({String title, List<Map<String, dynamic>> options});
 
+/// Salary estimates, the same as the calculator on the maid-service website.
+/// There is one price list for every area. Keep it in step with the website's
+/// `src/data/pricing.js` and `src/components/InteractiveAssistant.jsx`.
 class PricingData {
   PricingData._();
 
-  // ─── Tier 1: Mumbai & Premium Navi Mumbai ────────────────────────────
-  static const Map<String, Map<String, List<int>>> tier1 = {
+  /// Monthly `[from, to]` rates in rupees, by service and daily hours.
+  static const Map<String, Map<String, List<int>>> rates = {
     'house_maid': {
-      '2h': [4000, 5000],
-      '4h': [7000, 9000],
-      '5h': [8500, 10000],
-      '6h': [10000, 12000],
-      '8h': [13000, 15000],
-      '10h': [15000, 17000],
-      '12h': [17000, 19000],
-      '24h': [20000, 24000],
+      '2h': [6000, 7000],
+      '4h': [10000, 12000],
+      '6h': [12000, 13000],
+      '8h': [16000, 17000],
+      '10h': [18000, 19000],
+      '12h': [22000, 24000],
+      '24h': [25000, 28000],
     },
     'cook': {
       '2h': [6000, 8000],
       '4h': [10000, 12000],
-      '5h': [11500, 14000],
       '6h': [13000, 16000],
-      '8h': [16000, 19000],
+      '8h': [16000, 18000],
       '10h': [18000, 21000],
-      '12h': [20000, 24000],
-      '24h': [25000, 30000],
+      '12h': [22000, 24000],
+      '24h': [28000, 35000],
     },
     'baby_sitter': {
-      '2h': [6000, 8000],
-      '4h': [9000, 11000],
-      '5h': [11000, 13000],
-      '6h': [13000, 15000],
-      '8h': [17000, 20000],
-      '10h': [20000, 23000],
-      '12h': [22000, 26000],
-      '24h': [28000, 35000],
-    },
-    'patient_care': {
-      '2h': [7000, 9000],
-      '4h': [11000, 13000],
-      '5h': [13000, 15000],
-      '6h': [15000, 18000],
-      '8h': [20000, 24000],
-      '10h': [23000, 27000],
-      '12h': [26000, 30000],
-      '24h': [32000, 40000],
-    },
-    'elderly_care': {
-      '2h': [6000, 8000],
-      '4h': [10000, 12000],
-      '5h': [12000, 14000],
-      '6h': [14000, 16000],
-      '8h': [18000, 21000],
-      '10h': [21000, 24000],
-      '12h': [24000, 28000],
-      '24h': [30000, 36000],
-    },
-    'nanny': {
-      '2h': [6000, 8000],
-      '4h': [9000, 11000],
-      '5h': [11000, 13000],
-      '6h': [13000, 15000],
-      '8h': [17000, 20000],
-      '10h': [20000, 23000],
-      '12h': [22000, 26000],
-      '24h': [28000, 35000],
-    },
-    'japa_maid': {
-      '2h': [8000, 10000],
-      '4h': [15000, 20000],
-      '5h': [18000, 24000],
-      '6h': [22000, 28000],
-      '8h': [28000, 35000],
-      '10h': [32000, 40000],
-      '12h': [35000, 45000],
-      '24h': [50000, 70000],
-    },
-  };
-
-  // ─── Tier 2/3: Thane, Kalyan, Ulwe & Others ──────────────────────────
-  static const Map<String, Map<String, List<int>>> tier2 = {
-    'house_maid': {
-      '2h': [3000, 4000],
-      '4h': [6000, 8000],
-      '5h': [7000, 9000],
-      '6h': [8000, 10000],
-      '8h': [11000, 13000],
-      '10h': [12000, 14000],
-      '12h': [14000, 17000],
-      '24h': [16000, 20000],
-    },
-    'cook': {
-      '2h': [5000, 7000],
+      '2h': [5000, 6000],
       '4h': [8000, 10000],
-      '5h': [9500, 12000],
-      '6h': [11000, 13000],
-      '8h': [14000, 17000],
-      '10h': [16000, 19000],
-      '12h': [18000, 22000],
-      '24h': [22000, 26000],
-    },
-    'baby_sitter': {
-      '2h': [5000, 7000],
-      '4h': [8000, 10000],
-      '5h': [9500, 11000],
-      '6h': [11000, 13000],
-      '8h': [14000, 17000],
-      '10h': [16000, 19000],
-      '12h': [19000, 23000],
-      '24h': [22000, 28000],
-    },
-    'patient_care': {
-      '2h': [6000, 8000],
-      '4h': [10000, 12000],
-      '5h': [11500, 14000],
-      '6h': [13000, 16000],
-      '8h': [18000, 22000],
-      '10h': [21000, 24000],
-      '12h': [23000, 27000],
-      '24h': [28000, 35000],
-    },
-    'elderly_care': {
-      '2h': [5000, 7000],
-      '4h': [9000, 11000],
-      '5h': [10500, 13000],
       '6h': [12000, 14000],
-      '8h': [16000, 19000],
-      '10h': [19000, 22000],
-      '12h': [21000, 25000],
-      '24h': [25000, 30000],
+      '8h': [16000, 17000],
+      '10h': [18000, 19000],
+      '12h': [22000, 24000],
+      '24h': [28000, 35000],
+    },
+    'patient_care': {
+      '2h': [5000, 6000],
+      '4h': [8000, 10000],
+      '6h': [12000, 14000],
+      '8h': [16000, 17000],
+      '10h': [18000, 19000],
+      '12h': [22000, 24000],
+      '24h': [28000, 35000],
+    },
+    'elderly_care': {
+      '2h': [5000, 6000],
+      '4h': [8000, 10000],
+      '6h': [12000, 14000],
+      '8h': [16000, 17000],
+      '10h': [18000, 19000],
+      '12h': [22000, 24000],
+      '24h': [28000, 35000],
     },
     'nanny': {
-      '2h': [5000, 7000],
+      '2h': [5000, 6000],
       '4h': [8000, 10000],
-      '5h': [9500, 11000],
-      '6h': [11000, 13000],
-      '8h': [14000, 17000],
-      '10h': [16000, 19000],
-      '12h': [19000, 23000],
-      '24h': [22000, 28000],
+      '6h': [12000, 14000],
+      '8h': [16000, 17000],
+      '10h': [18000, 19000],
+      '12h': [22000, 24000],
+      '24h': [28000, 35000],
     },
     'japa_maid': {
-      '2h': [7000, 9000],
-      '4h': [12000, 18000],
-      '5h': [16000, 22000],
-      '6h': [20000, 25000],
-      '8h': [25000, 32000],
-      '10h': [28000, 35000],
-      '12h': [30000, 40000],
-      '24h': [45000, 60000],
+      '2h': [6000, 8000],
+      '4h': [10000, 12000],
+      '6h': [14000, 16000],
+      '8h': [17000, 19000],
+      '10h': [20000, 23000],
+      '12h': [26000, 28000],
+      '24h': [40000, 50000],
     },
   };
 
-  /// Keywords that identify a Tier 2 location.
-  static const List<String> tier2Keywords = [
-    'kalyan',
-    'ulwe',
-    'dombivli',
-    'dombivali',
-    'mira road',
-    'bhiwandi',
-    'ambernath',
-    'ambarnath',
-    'diva',
-    'kalamboli',
-    'kamothe',
-  ];
+  static const Map<String, PeopleQuestion> _peopleQuestions = {
+    'cook': (
+      title: 'How many people to cook for?',
+      options: [
+        {'title': '1 to 2 People', 'feeMultiplier': 1.0},
+        {'title': '3 to 4 People', 'feeMultiplier': 1.0},
+        {'title': '5 to 6 People', 'feeMultiplier': 1.15},
+        {'title': '7+ People', 'feeMultiplier': 1.30},
+      ],
+    ),
+    'house_maid': (
+      title: 'How many members in your household?',
+      options: [
+        {'title': '1 to 2 Members', 'feeMultiplier': 1.0},
+        {'title': '3 to 4 Members', 'feeMultiplier': 1.0},
+        {'title': '5 to 6 Members', 'feeMultiplier': 1.10},
+        {'title': '7+ Members', 'feeMultiplier': 1.20},
+      ],
+    ),
+    'baby_sitter': (
+      title: 'How many children to care for?',
+      options: [
+        {'title': '1 Child', 'feeMultiplier': 1.0},
+        {'title': '2 Children', 'feeMultiplier': 1.25},
+        {'title': '3 or more Children', 'feeMultiplier': 1.50},
+      ],
+    ),
+    'nanny': (
+      title: 'How many children to care for?',
+      options: [
+        {'title': '1 Child', 'feeMultiplier': 1.0},
+        {'title': '2 Children', 'feeMultiplier': 1.25},
+        {'title': '3 or more Children', 'feeMultiplier': 1.50},
+      ],
+    ),
+    'patient_care': (
+      title: 'How many patients need care?',
+      options: [
+        {'title': '1 Patient', 'feeMultiplier': 1.0},
+        {'title': '2 Patients', 'feeMultiplier': 1.50},
+      ],
+    ),
+    'elderly_care': (
+      title: 'How many elderly persons need support?',
+      options: [
+        {'title': '1 Elderly Person', 'feeMultiplier': 1.0},
+        {'title': '2 Elderly Persons', 'feeMultiplier': 1.50},
+      ],
+    ),
+  };
+
+  static const PeopleQuestion _defaultPeopleQuestion = (
+    title: 'How many people require support?',
+    options: [
+      {'title': '1 to 2 People', 'feeMultiplier': 1.0},
+      {'title': '3 to 4 People', 'feeMultiplier': 1.10},
+      {'title': '5 or more People', 'feeMultiplier': 1.25},
+    ],
+  );
 
   /// Maps service display titles used in the app to pricing-table keys.
   static const Map<String, String> serviceTitleToKey = {
@@ -193,57 +157,33 @@ class PricingData {
     '24 Hrs': '24h',
   };
 
-  // ─── Helpers ─────────────────────────────────────────────────────────
+  /// Only a house maid's rate depends on the size of the home.
+  static bool asksHomeSize(String serviceTitle) =>
+      serviceTitleToKey[serviceTitle] == 'house_maid';
 
-  /// Determine pricing tier from a location name.
-  static String getTierForLocation(String locationName) {
-    final lower = locationName.toLowerCase();
-    for (final keyword in tier2Keywords) {
-      if (lower.contains(keyword)) return 'tier2';
-    }
-    return 'tier1';
-  }
+  static PeopleQuestion peopleQuestion(String serviceTitle) =>
+      _peopleQuestions[serviceTitleToKey[serviceTitle]] ??
+      _defaultPeopleQuestion;
 
-  /// Look up the `[low, high]` salary range for a given service title,
-  /// shift title, and location name.
-  ///
-  /// Returns `null` if the combination is not found — callers should
-  /// fall back to a sensible default.
-  static List<int>? getSalaryRange({
-    required String serviceTitle,
-    required String shiftTitle,
-    required String locationName,
-  }) {
-    final tier = getTierForLocation(locationName);
-    final serviceKey = serviceTitleToKey[serviceTitle];
-    final shiftKey = shiftTitleToKey[shiftTitle];
-
-    if (serviceKey == null || shiftKey == null) return null;
-
-    final tierData = tier == 'tier2' ? tier2 : tier1;
-    return tierData[serviceKey]?[shiftKey];
-  }
-
-  /// Compute the final estimated salary string (e.g. "₹7,000 - ₹9,000")
-  /// taking service, shift, location, and apartment size into account.
+  /// The estimate to show, e.g. "₹10,000 - ₹12,000".
   static String computeEstimatedSalary({
     required String serviceTitle,
     required String shiftTitle,
-    required String locationName,
-    required double apartmentMultiplier,
+    double homeMultiplier = 1.0,
+    double peopleMultiplier = 1.0,
   }) {
-    final range = getSalaryRange(
-      serviceTitle: serviceTitle,
-      shiftTitle: shiftTitle,
-      locationName: locationName,
-    );
+    final shiftKey = shiftTitleToKey[shiftTitle];
+    final houseMaid = rates['house_maid']!;
+    // The list has no 5-hour rate. Like the website, use the house maid's
+    // 4-hour rate when there is none.
+    final range =
+        rates[serviceTitleToKey[serviceTitle]]?[shiftKey] ??
+        houseMaid[shiftKey] ??
+        houseMaid['4h']!;
 
-    // Fallback: use house_maid tier1 2h as baseline
-    final baseLow = range?[0] ?? 4000;
-    final baseHigh = range?[1] ?? 5000;
-
-    final low = (baseLow * apartmentMultiplier).round();
-    final high = (baseHigh * apartmentMultiplier).round();
+    final multiplier = homeMultiplier * peopleMultiplier;
+    final low = (range[0] * multiplier).round();
+    final high = (range[1] * multiplier).round();
 
     return '₹${_formatIndianCurrency(low)} - ₹${_formatIndianCurrency(high)}';
   }
